@@ -55,6 +55,10 @@
     var doc = window.CvoraRender.render(current, {});
     holder.appendChild(doc);
     holder.style.transform = "scale(" + zoom + ")";
+    /* A scaled element keeps its layout size, so without this the scroll
+       area stays A4-sized and the page swims in empty space (v1.5.0). */
+    holder.style.width = (doc.offsetWidth * zoom) + "px";
+    holder.style.height = (doc.offsetHeight * zoom) + "px";
     $("zoomLabel").textContent = Math.round(zoom * 100) + "%";
     var pages = Math.max(1, Math.ceil(doc.offsetHeight / 1123));
     var tpl = window.CvoraRender.template(current.templateId);
@@ -204,6 +208,10 @@
     updatePreview();
     window.CvoraApp.showView("editor");
     document.querySelector(".editor-layout").classList.remove("preview-mode", "edit-mode");
+    /* On a phone the A4 page is wider than the screen — fit it once the
+       editor is visible, instead of leaving the user to find the Fit
+       button (v1.5.0). */
+    setTimeout(fitZoom, 50);
   }
 
   function buildStepNav() {
@@ -929,7 +937,9 @@
 
   /* ---------------- zoom / print ---------------- */
   function setZoom(z) {
-    zoom = Math.max(0.4, Math.min(1.6, z));
+    /* Floor 0.25 (was 0.4): a 320px phone needs about 0.34 to fit the A4
+       page, and the old floor stopped Fit from ever fitting it (v1.5.0). */
+    zoom = Math.max(0.25, Math.min(1.6, z));
     updatePreview();
   }
   function fitZoom() {
@@ -955,6 +965,19 @@
     if (bound) return;
     bound = true;
     bindDesignPanel();
+    /* Rotating the phone (or resizing the window) must never leave the
+       A4 page wider than the screen: refit only when it overflows, so a
+       manual zoom-in on a wide screen is left alone (v1.5.0). */
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        var view = $("view-editor");
+        var scroll = $("previewScroll");
+        if (!view || !scroll || view.classList.contains("hidden")) return;
+        if (zoom * 794 > scroll.clientWidth - 48) fitZoom();
+      }, 200);
+    });
     $("editorTitle").addEventListener("input", function (e) { current.title = e.target.value; autosave(); });
     $("btnDownloadPdf").addEventListener("click", downloadPdf);
     $("btnPrint").addEventListener("click", downloadPdf);

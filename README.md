@@ -7,6 +7,25 @@ live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
 
+## What is new in v1.5.0 — mobile support
+
+- **The editor preview fits the phone.** Opening the editor now fits the
+  A4 page to the screen automatically, and rotating the phone (or resizing
+  the window) refits it when it would overflow. The zoom floor was 0.4,
+  which could never fit a 320px phone — it is now 0.25. A manual zoom-in
+  on a wide screen is still left alone.
+- **The preview no longer swims in empty space.** A scaled page kept its
+  full A4 layout size, so the scroll area stayed huge. The preview holder
+  is now sized to the scaled page, so scrolling and centering are correct
+  at any zoom.
+- **Landing and gallery fit a phone.** The hero preview cards shrink
+  instead of overflowing, template and dashboard grids go two-across,
+  stats go two-across, the nav collapses to logo + sign-up + burger menu,
+  the preview toolbar wraps, the call-to-action band keeps side margins,
+  and toasts stay inside the screen. Heights use `100dvh` where the
+  browser supports it, so the mobile address bar no longer jumps the
+  layout.
+
 ## What is new in v1.4.0
 
 - **4 new premium signature themes** — Emerald Band, Heritage Classic, Navy
