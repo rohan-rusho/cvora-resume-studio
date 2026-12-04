@@ -7,6 +7,16 @@ live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
 
+## What is new in v1.7.1 — the button fix actually reaches your phone
+
+- **The v1.7.0 button fix was in the CSS, but phones never received
+  it.** v1.7.0 changed `style.css` but the page still linked
+  `style.css?v=1.6.1`, so a phone that cached that file kept showing
+  the old layout with the cut-off buttons. All 10 local files (2 CSS,
+  8 JS) now carry `?v=1.7.1`, so a normal reload fetches the new
+  versions. From now on the version tag goes up with every release
+  that touches CSS or JS.
+
 ## What is new in v1.7.0 — colourful icon templates + cut-off buttons fixed
 
 - **4 new colourful, designed templates** in the Creative category:
