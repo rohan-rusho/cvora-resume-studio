@@ -556,6 +556,7 @@
     $("btnLogin").classList.toggle("hidden", logged);
     $("btnSignup").classList.toggle("hidden", logged);
     $("btnLogout").classList.toggle("hidden", !logged);
+    $("navLogoutLink").classList.toggle("hidden", !logged);
     $("navDashboard").classList.toggle("hidden", !logged);
     $("navAdmin").classList.toggle("hidden", !logged);
     $("navUserChip").classList.toggle("hidden", !logged);
@@ -606,12 +607,14 @@
     $("navBurger").addEventListener("click", function () { $("navLinks").classList.toggle("open"); });
     $("btnLogin").addEventListener("click", function () { openAuth("login"); });
     $("btnSignup").addEventListener("click", function () { openAuth("register"); });
-    $("btnLogout").addEventListener("click", function () {
+    function doLogout() {
       store.logout();
       refreshNav();
       showView("landing");
       toast("Logged out.");
-    });
+    }
+    $("btnLogout").addEventListener("click", doLogout);
+    $("navLogoutLink").addEventListener("click", function (e) { e.preventDefault(); doLogout(); });
     document.querySelectorAll("[data-close]").forEach(function (b) {
       b.addEventListener("click", function () { closeModal(b.getAttribute("data-close")); });
     });

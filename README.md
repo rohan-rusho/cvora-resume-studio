@@ -7,6 +7,24 @@ live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
 
+## What is new in v1.6.0 — mobile UX cleanup
+
+- **The top bar is calm on a phone.** When signed in, the bar shows only
+  the logo and the menu button. Your name chip and Log out moved into the
+  burger menu, so nothing wraps or crowds.
+- **One clear preview on the home page.** Instead of two overlapping CV
+  cards you cannot read, the phone shows a single preview card.
+- **One clear action first.** The home buttons stack full width, so
+  "Create My Resume" is the obvious next step.
+- **The editor is organised.** The title sits on its own line, and all
+  the actions (change template, dashboard, print, PDF, PNG, JPG and the
+  rest) sit in one swipeable row instead of a wrapping wall of small
+  buttons. The wizard steps also scroll in one row instead of piling up
+  in a cloud of pills.
+- **Tested:** `test/nav.test.js` loads the real app and checks the menu
+  Log out is wired and toggles with sign-in state (19 tests pass in
+  total).
+
 ## What is new in v1.5.0 — mobile support
 
 - **The editor preview fits the phone.** Opening the editor now fits the

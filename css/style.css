@@ -269,6 +269,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .nav-links + .nav-actions { margin-left: auto; }
   .logo-tag { display: none; }
   #btnDarkMode { display: none; }
+  /* Signed in on mobile, the bar is logo + burger only. The user chip and
+     Log out live in the burger menu instead (v1.6.0). */
+  #navUserChip, #btnLogout { display: none; }
   .nav-actions .btn { padding: .45rem .7rem; font-size: .85rem; }
   .field-row { grid-template-columns: 1fr; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
@@ -276,11 +279,27 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
   .preview-meta { flex-basis: 100%; order: 10; margin-left: 0; }
   .hero { padding-top: 1.5rem; }
   .hero h1 { font-size: 1.9rem; }
-  .hero-visual .cv-thumb-holder { width: 150px; }
-  .hero-visual .cv-thumb-holder:nth-child(2) { margin-left: -35px; margin-top: 24px; }
+  /* One clear preview card on mobile, not two overlapping illegible ones. */
+  .hero-visual .cv-thumb-holder { width: 230px; }
+  .hero-visual .cv-thumb-holder:nth-child(2) { display: none; }
   .hero-visual .cv-thumb-holder:nth-child(3) { display: none; }
+  /* One clear action first, full width, instead of two side-by-side. */
+  .hero-cta { flex-direction: column; }
+  .hero-cta .btn { width: 100%; text-align: center; }
   .cta-band { margin-left: 1rem; margin-right: 1rem; }
   .cl-doc { padding: 1.2rem; }
+  /* Editor on mobile: title on its own line, actions in one swipeable row
+     instead of a wrapping wall of small buttons. */
+  .editor-topbar { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .editor-title-input { min-width: 0; }
+  .save-state { align-self: flex-start; }
+  .editor-actions { margin-left: 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: .2rem; }
+  .editor-actions .btn, .editor-actions .export-group { flex: none; }
+  .export-group { flex-wrap: nowrap; }
+  /* Wizard steps: one swipeable row, not a cloud of wrapping pills. */
+  .step-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; }
+  .step-btn { flex: none; }
+  .panel-tab { font-size: .8rem; white-space: nowrap; }
 }
 
 /* print: only the CV document prints, at A4 */
