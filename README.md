@@ -2,10 +2,31 @@
 
 **Create Your Future. One Resume at a Time.**
 
-A premium CV & resume builder: 104 real templates, a guided multi-step editor,
+A premium CV & resume builder: 108 real templates, a guided multi-step editor,
 live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
+
+## What is new in v1.7.0 — colourful icon templates + cut-off buttons fixed
+
+- **4 new colourful, designed templates** in the Creative category:
+  Vivid Pop (bold violet banner, rainbow skill chips), Color Block
+  (teal sidebar, amber accents), Sunset Creative (hot orange banner,
+  photo on the right) and Icon Studio (clean column, icon headings).
+  That takes the library from 104 to **108 templates**.
+- **Section icons.** Templates with the new `sectionIcons` option draw a
+  small icon before each heading: a briefcase for Work Experience, a
+  graduation cap for Education, a star for Skills, and more. The icons
+  print and export with the document.
+- **Rainbow skill chips.** The new `rainbow` skill style cycles the
+  skill chips through five soft colours: violet, teal, amber, pink and
+  blue.
+- **The cut-off buttons are fixed.** On a phone the Preview and Use
+  Template buttons in a gallery card now stack full width instead of
+  sitting side by side, where they overflowed the narrow card and the
+  Use Template button got clipped.
+- **Tested:** the template tests now cover all 108 templates plus the
+  icon and rainbow rendering (23 tests pass in total).
 
 ## What is new in v1.6.1 — cache fix
 
@@ -121,8 +142,8 @@ step, no dependencies beyond Google Fonts.
 
 ## What works in this build (v1.3.0)
 
-- **104 templates, genuinely different** — Professional (8), Modern (8),
-  Minimalist (7), Creative (7), Technology (6), Student (5), Academic (4),
+- **108 templates, genuinely different** — Professional (8), Modern (8),
+  Minimalist (7), Creative (11), Technology (6), Student (5), Academic (4),
   Specialized (5), Premium (9), Executive (5), Healthcare (5), Legal (5),
   Engineering (5), Sales (5), Finance (5), Education (5), Hospitality (5),
   Freelance (5). Each has its own layout, header, font, accent, skill
@@ -234,8 +255,8 @@ To turn this into the full product described in the brief:
 cvora-resume-studio/
   index.html            — landing, gallery, editor, dashboard, cover, admin
   css/style.css         — app chrome, landing, editor, print
-  css/templates.css     — the CV document: 104 configs, one renderer
-  js/templates.js       — all 104 template definitions
+  css/templates.css     — the CV document: 108 configs, one renderer
+  js/templates.js       — all 108 template definitions
   js/store.js           — local data: resumes, letters, demo auth, admin flags
   js/cloud.js           — Supabase cloud sync (optional, v1.3.0)
   supabase/schema.sql   — 5 tables, owner-only row-level security

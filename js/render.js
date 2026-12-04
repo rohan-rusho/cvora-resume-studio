@@ -43,8 +43,28 @@
     return items.join(" &nbsp;•&nbsp; ");
   }
 
-  function sectionHeading(t, title) {
-    return '<h2 class="cv-h2 hd-' + t.heading + '">' + esc(title) + "</h2>";
+  /* Section icons (v1.7.0): simple stroke icons, one per section, drawn
+     inline so they print and export with the document. Only templates
+     with sectionIcons: true get them. */
+  var SECTION_ICONS = {
+    summary: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    experience: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    education: '<path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>',
+    skills: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z"/>',
+    projects: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+    certifications: '<circle cx="12" cy="9" r="5"/><path d="M9 13.5L7.5 21l4.5-2.5L16.5 21 15 13.5"/>',
+    languages: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9s1.3-6.4 3.8-9z"/>',
+    custom: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>'
+  };
+  function sectionIcon(key) {
+    var inner = SECTION_ICONS[key];
+    if (!inner) return "";
+    return '<svg class="cv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+  }
+
+  function sectionHeading(t, title, key) {
+    var ico = t.sectionIcons ? sectionIcon(key) : "";
+    return '<h2 class="cv-h2 hd-' + t.heading + '">' + ico + esc(title) + "</h2>";
   }
 
   function skillHtml(t, skills) {
@@ -61,6 +81,12 @@
         var dots = "";
         for (var i = 1; i <= 5; i++) dots += '<span class="cv-dot' + (i <= lvl ? " on" : "") + '"></span>';
         return '<div class="cv-skill-dot"><span class="cv-skill-name">' + esc(s.name) + '</span><span class="cv-dots">' + dots + "</span></div>";
+      }).join("") + "</div>";
+    }
+    if (t.skill === "rainbow") {
+      /* v1.7.0: skill chips cycling through five colours */
+      return '<div class="cv-skills-chips">' + skills.map(function (s, i) {
+        return '<span class="cv-chip chip-c' + (i % 5) + '">' + esc(s.name) + "</span>";
       }).join("") + "</div>";
     }
     if (t.skill === "chips") {
@@ -82,7 +108,7 @@
   function sectionHtml(t, key, r) {
     var h = "";
     if (key === "summary" && (r.summary || r.objective)) {
-      h += sectionHeading(t, "Professional Summary");
+      h += sectionHeading(t, "Professional Summary", "summary");
       if (r.summary) h += '<p class="cv-summary">' + esc(r.summary) + "</p>";
       if (r.objective) h += '<p class="cv-objective"><strong>Objective:</strong> ' + esc(r.objective) + "</p>";
       if (r.yearsExp || r.industry || r.currentRole) {
@@ -91,7 +117,7 @@
       return '<section class="cv-section">' + h + "</section>";
     }
     if (key === "experience" && r.experience.length) {
-      h += sectionHeading(t, "Work Experience");
+      h += sectionHeading(t, "Work Experience", "experience");
       h += r.experience.map(function (job) {
         var bullets = (job.bullets || []).filter(Boolean).map(function (b) {
           return "<li>" + esc(b) + "</li>";
@@ -106,7 +132,7 @@
       return '<section class="cv-section">' + h + "</section>";
     }
     if (key === "education" && r.education.length) {
-      h += sectionHeading(t, "Education");
+      h += sectionHeading(t, "Education", "education");
       h += r.education.map(function (ed) {
         return '<div class="cv-item">' +
           '<div class="cv-item-head"><span class="cv-item-title">' + esc(ed.degree) + '</span><span class="cv-item-date">' + esc([ed.startYear, ed.current ? "Present" : ed.endYear].filter(Boolean).join(" – ")) + "</span></div>" +
@@ -119,10 +145,10 @@
       return '<section class="cv-section">' + h + "</section>";
     }
     if (key === "skills" && r.skills.length) {
-      return '<section class="cv-section">' + sectionHeading(t, "Skills") + skillHtml(t, r.skills) + "</section>";
+      return '<section class="cv-section">' + sectionHeading(t, "Skills", "skills") + skillHtml(t, r.skills) + "</section>";
     }
     if (key === "projects" && r.projects.length) {
-      h += sectionHeading(t, "Projects");
+      h += sectionHeading(t, "Projects", "projects");
       h += r.projects.map(function (pr) {
         return '<div class="cv-item">' +
           '<div class="cv-item-head"><span class="cv-item-title">' + esc(pr.name) + '</span><span class="cv-item-date">' + esc(fmtRange(pr.start, pr.end, false)) + "</span></div>" +
@@ -134,7 +160,7 @@
       return '<section class="cv-section">' + h + "</section>";
     }
     if (key === "certifications" && r.certifications.length) {
-      h += sectionHeading(t, "Certifications");
+      h += sectionHeading(t, "Certifications", "certifications");
       h += r.certifications.map(function (c) {
         return '<div class="cv-item">' +
           '<div class="cv-item-head"><span class="cv-item-title">' + esc(c.name) + '</span><span class="cv-item-date">' + esc(fmtDate(c.issueDate)) + (c.expiryDate ? " – " + esc(fmtDate(c.expiryDate)) : "") + "</span></div>" +
@@ -145,7 +171,7 @@
       return '<section class="cv-section">' + h + "</section>";
     }
     if (key === "languages" && r.languages.length) {
-      h += sectionHeading(t, "Languages");
+      h += sectionHeading(t, "Languages", "languages");
       h += '<p class="cv-skill-line">' + r.languages.map(function (l) {
         return esc(l.name) + (l.level ? " (" + esc(l.level) + ")" : "");
       }).join(" &nbsp;•&nbsp; ") + "</p>";
@@ -153,7 +179,7 @@
     }
     if (key === "custom") {
       return r.customSections.map(function (cs) {
-        return '<section class="cv-section">' + sectionHeading(t, cs.title) + '<p class="cv-summary">' + esc(cs.content) + "</p></section>";
+        return '<section class="cv-section">' + sectionHeading(t, cs.title, "custom") + '<p class="cv-summary">' + esc(cs.content) + "</p></section>";
       }).join("");
     }
     return "";
@@ -164,8 +190,9 @@
     var t = template(resume.templateId);
     var d = resume.design || {};
     /* effective config: design overrides win over the template defaults.
-       kicker, photoPos, photoInSide, sidebar, darkSide and gpaPill are
-       template-only features (v1.4.0): they are not design overrides. */
+       kicker, photoPos, photoInSide, sidebar, darkSide, gpaPill and
+       sectionIcons are template-only features (v1.4.0, v1.7.0): they are
+       not design overrides. */
     var eff = {
       layout: d.layout || t.layout,
       header: d.header || t.header,
@@ -180,7 +207,8 @@
       photoInSide: !!t.photoInSide,
       sidebar: d.sidebar || t.sidebar || "#f1f5f9",
       darkSide: !!t.darkSide,
-      gpaPill: !!t.gpaPill
+      gpaPill: !!t.gpaPill,
+      sectionIcons: !!t.sectionIcons
     };
     var accent = eff.accent;
     var font = eff.font;

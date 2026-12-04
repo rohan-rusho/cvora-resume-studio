@@ -260,6 +260,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 }
 @media (max-width: 680px) {
   .tpl-grid, .doc-grid { grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+  /* Card buttons stack full width on mobile (v1.7.0): side by side they
+     overflowed the narrow card and the Use Template button got cut off. */
+  .tpl-actions { flex-direction: column; }
+  .tpl-actions .btn { width: 100%; }
   .steps-grid, .features-grid, .testi-grid, .admin-tpl-list { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; flex-direction: column; padding: 1rem 1.2rem; border-bottom: 1px solid var(--line); }

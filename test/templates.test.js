@@ -1,5 +1,6 @@
-// CVora template render tests — all 104 templates render, plus the four
-// v1.4.0 signature themes produce their distinctive markup.
+// CVora template render tests — all 108 templates render, plus the four
+// v1.4.0 signature themes and the four v1.7.0 icon templates produce their
+// distinctive markup.
 // Run: node --test test/templates.test.js
 // No jsdom here: a minimal document stub covers what render.js needs
 // (createElement, className, style.setProperty, innerHTML, appendChild).
@@ -69,9 +70,9 @@ function sampleWithPhoto(window) {
   return r;
 }
 
-test("all 104 templates render without throwing", () => {
+test("all 108 templates render without throwing", () => {
   const window = loadApp();
-  assert.equal(window.CVORA_TEMPLATES.length, 104);
+  assert.equal(window.CVORA_TEMPLATES.length, 108);
   const ids = new Set();
   for (const t of window.CVORA_TEMPLATES) {
     assert.ok(t.id && !ids.has(t.id), "duplicate template id: " + t.id);
@@ -138,6 +139,54 @@ test("midnight-band: navy banner, photo on the right", () => {
   assert.ok(photoAt > nameAt, "photo comes after the name in the banner");
 });
 
+test("vivid-pop: violet banner, section icons, rainbow skill chips", () => {
+  const window = loadApp();
+  const r = sampleWithPhoto(window);
+  r.templateId = "vivid-pop";
+  const doc = window.CvoraRender.render(r, {});
+  assert.ok(doc.className.includes("header-banner"));
+  assert.equal(doc.style._props["--cv-accent"], "#7c3aed");
+  assert.ok(doc.innerHTML.includes('<svg class="cv-ico"'), "section headings carry icons");
+  assert.ok(doc.innerHTML.includes("chip-c0") && doc.innerHTML.includes("chip-c4"), "chips cycle five colours");
+  assert.ok(doc.innerHTML.includes('<p class="cv-kicker">Creative Portfolio</p>'));
+});
+
+test("color-block: dark teal sidebar, amber accent, icons, dots", () => {
+  const window = loadApp();
+  const r = sampleWithPhoto(window);
+  r.templateId = "color-block";
+  const doc = window.CvoraRender.render(r, {});
+  assert.ok(doc.className.includes("side-dark"));
+  assert.equal(doc.style._props["--cv-sidebar-bg"], "#134e4a");
+  assert.equal(doc.style._props["--cv-accent"], "#f59e0b");
+  assert.ok(doc.innerHTML.includes('<svg class="cv-ico"'), "icon headings in the sidebar too");
+  assert.ok(doc.innerHTML.includes("cv-skill-dot"), "dots skill style kept");
+  assert.ok(doc.innerHTML.includes("cv-side-photo"), "photo sits in the sidebar");
+});
+
+test("sunset-creative: orange banner, rainbow chips, photo on the right", () => {
+  const window = loadApp();
+  const r = sampleWithPhoto(window);
+  r.templateId = "sunset-creative";
+  const doc = window.CvoraRender.render(r, {});
+  assert.equal(doc.style._props["--cv-accent"], "#ea580c");
+  assert.ok(doc.innerHTML.includes("chip-c2"), "rainbow chips present");
+  assert.ok(doc.innerHTML.includes('<svg class="cv-ico"'));
+  const photoAt = doc.innerHTML.indexOf("cv-photo");
+  const nameAt = doc.innerHTML.indexOf("cv-name");
+  assert.ok(photoAt > nameAt, "photo comes after the name in the banner");
+});
+
+test("icon-studio: cyan accent, icon headings, skill bars", () => {
+  const window = loadApp();
+  const r = sampleWithPhoto(window);
+  r.templateId = "icon-studio";
+  const doc = window.CvoraRender.render(r, {});
+  assert.equal(doc.style._props["--cv-accent"], "#0891b2");
+  assert.ok(doc.innerHTML.includes('<svg class="cv-ico"'));
+  assert.ok(doc.innerHTML.includes("cv-skill-bar"), "bars skill style kept");
+});
+
 test("existing templates are unchanged by the v1.4.0 features", () => {
   const window = loadApp();
   const r = sampleWithPhoto(window);
@@ -148,4 +197,5 @@ test("existing templates are unchanged by the v1.4.0 features", () => {
   assert.ok(!doc.innerHTML.includes("cv-gpa-pill"), "no GPA pill without the template field");
   assert.ok(!doc.innerHTML.includes("cv-side-photo"), "no sidebar photo without the template field");
   assert.ok(doc.innerHTML.includes("GPA: 3.8"), "plain GPA text is kept");
+  assert.ok(!doc.innerHTML.includes("<svg"), "no section icons without the template field");
 });

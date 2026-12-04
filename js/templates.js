@@ -1,4 +1,4 @@
-/* CVora template library — 104 genuinely different templates.
+/* CVora template library — 108 genuinely different templates.
    Each template is a distinct combination of layout, header, font, accent,
    skill style, divider, photo treatment and heading style. The renderer in
    render.js turns these configs into real CV documents. */
@@ -97,6 +97,13 @@
     { id: "heritage-classic", name: "Heritage Classic", cat: "Premium", desc: "Serif classic with a Curriculum Vitae kicker and photo on the right.", ats: true, premium: true, layout: "single", header: "split", font: "serif", accent: "#92400e", skill: "text", divider: "line", photo: "square", heading: "plain", kicker: "Curriculum Vitae", photoPos: "right" },
     { id: "navy-sidebar", name: "Navy Sidebar", cat: "Premium", desc: "Dark navy sidebar with photo, teal headings and GPA pills.", ats: false, premium: true, layout: "side-l", header: "left", font: "jakarta", accent: "#0f766e", skill: "text", divider: "none", photo: "round", heading: "accent", kicker: "Curriculum Vitae", photoInSide: true, sidebar: "#1e293b", darkSide: true, gpaPill: true },
     { id: "midnight-band", name: "Midnight Band", cat: "Premium", desc: "Navy header band, photo on the right, ruled uppercase headings.", ats: false, premium: true, layout: "banner", header: "banner", font: "jakarta", accent: "#172554", skill: "text", divider: "accent", photo: "square", heading: "upper", photoPos: "right" },
+
+    /* ---------- I-c. Creative icon designs (4, v1.7.0) ----------
+       Colourful, designed CVs with section icons and rainbow skill chips. */
+    { id: "vivid-pop", name: "Vivid Pop", cat: "Creative", desc: "Bold violet banner, rainbow skill chips and section icons.", ats: false, premium: true, layout: "banner", header: "banner", font: "jakarta", accent: "#7c3aed", skill: "rainbow", divider: "accent", photo: "none", heading: "upper", kicker: "Creative Portfolio", sectionIcons: true },
+    { id: "color-block", name: "Color Block", cat: "Creative", desc: "Teal sidebar, amber accents, icon section titles.", ats: false, premium: true, layout: "side-l", header: "left", font: "jakarta", accent: "#f59e0b", skill: "dots", divider: "none", photo: "round", heading: "accent", photoInSide: true, sidebar: "#134e4a", darkSide: true, gpaPill: true, sectionIcons: true },
+    { id: "sunset-creative", name: "Sunset Creative", cat: "Creative", desc: "Hot orange banner, photo on the right, colourful chips.", ats: false, premium: true, layout: "banner", header: "banner", font: "manrope", accent: "#ea580c", skill: "rainbow", divider: "none", photo: "square", heading: "boxed", kicker: "Portfolio", photoPos: "right", sectionIcons: true },
+    { id: "icon-studio", name: "Icon Studio", cat: "Creative", desc: "Clean single column with icon headings and skill bars.", ats: true, premium: true, layout: "single", header: "left", font: "inter", accent: "#0891b2", skill: "bars", divider: "accent", photo: "none", heading: "accent", sectionIcons: true },
 
     /* ---------- J. Executive (5) ---------- */
     { id: "boardroom-leader", name: "Boardroom Leader", cat: "Executive", desc: "C-suite gravitas — serif, gold rule, quiet authority.", ats: true, premium: true, layout: "single", header: "center", font: "playfair", accent: "#92400e", skill: "text", divider: "double", photo: "none", heading: "upper" },

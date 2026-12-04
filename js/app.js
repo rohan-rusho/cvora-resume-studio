@@ -63,7 +63,7 @@
     ["Can I create multiple CVs?", "Yes — create one per application, duplicate any CV to make a variation, and manage them all from your dashboard."],
     ["Can I edit my CV later?", "Yes. Every change autosaves on your device, so you can close the tab and come back later."],
     ["Can I use my own profile photo?", "Yes, upload one in the Personal step. It only shows on templates designed with a photo."],
-    ["Are there free templates?", "In this demo build all 104 templates are free to use. The data model supports Free/Premium flags for a future paywall."],
+    ["Are there free templates?", "In this demo build all 108 templates are free to use. The data model supports Free/Premium flags for a future paywall."],
     ["Can I create a cover letter?", "Yes — the Cover Letter Builder matches your CV template and downloads as PDF too."],
     ["Is my personal information secure?", "In this build your data never leaves your browser — it is stored in localStorage on your device. A real backend with Supabase is documented in the README."],
     ["Can I change my CV design after creating it?", "Any time. Switch templates, colors, fonts or section order — your information is never erased by a design change."]
