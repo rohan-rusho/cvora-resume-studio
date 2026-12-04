@@ -7,6 +7,13 @@ live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
 
+## What is new in v1.6.1 — cache fix
+
+- **Your phone now picks up new styling on a normal reload.** The two
+  CSS links carry `?v=1.6.1`, so a cached old stylesheet can no longer
+  keep showing the old layout after a new push. No code change beyond
+  the two links.
+
 ## What is new in v1.6.0 — mobile UX cleanup
 
 - **The top bar is calm on a phone.** When signed in, the bar shows only
