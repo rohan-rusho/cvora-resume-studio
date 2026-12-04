@@ -2,10 +2,29 @@
 
 **Create Your Future. One Resume at a Time.**
 
-A premium CV & resume builder: 100 real templates, a guided multi-step editor,
+A premium CV & resume builder: 104 real templates, a guided multi-step editor,
 live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
+
+## What is new in v1.4.0
+
+- **4 new premium signature themes** — Emerald Band, Heritage Classic, Navy
+  Sidebar and Midnight Band, modelled on the premium CV designs Rusho
+  shared. That takes the library from 100 to **104 templates**.
+- **Emerald Band** — green header band with the photo beside the name,
+  boxed headings and GPA pills.
+- **Heritage Classic** — serif classic with a "Curriculum Vitae" kicker
+  above the name and the photo on the right.
+- **Navy Sidebar** — dark navy sidebar with the photo at the top, teal
+  headings and GPA pills on a white main column.
+- **Midnight Band** — navy header band, photo on the right, ruled
+  uppercase headings.
+- **Renderer features behind them** (`js/render.js`, `css/templates.css`) —
+  kicker lines, photo on the right in banner/split headers, photo inside
+  the sidebar, template-set sidebar colours with a dark-sidebar text mode,
+  and GPA pills. All five are optional template fields; the other 100
+  templates render exactly as before.
 
 ## What is new in v1.3.0
 
@@ -58,9 +77,9 @@ step, no dependencies beyond Google Fonts.
 
 ## What works in this build (v1.3.0)
 
-- **100 templates, genuinely different** — Professional (8), Modern (8),
+- **104 templates, genuinely different** — Professional (8), Modern (8),
   Minimalist (7), Creative (7), Technology (6), Student (5), Academic (4),
-  Specialized (5), Premium (5), Executive (5), Healthcare (5), Legal (5),
+  Specialized (5), Premium (9), Executive (5), Healthcare (5), Legal (5),
   Engineering (5), Sales (5), Finance (5), Education (5), Hospitality (5),
   Freelance (5). Each has its own layout, header, font, accent, skill
   style, divider and photo treatment. Every thumbnail is the real template
@@ -171,8 +190,8 @@ To turn this into the full product described in the brief:
 cvora-resume-studio/
   index.html            — landing, gallery, editor, dashboard, cover, admin
   css/style.css         — app chrome, landing, editor, print
-  css/templates.css     — the CV document: 100 configs, one renderer
-  js/templates.js       — all 100 template definitions
+  css/templates.css     — the CV document: 104 configs, one renderer
+  js/templates.js       — all 104 template definitions
   js/store.js           — local data: resumes, letters, demo auth, admin flags
   js/cloud.js           — Supabase cloud sync (optional, v1.3.0)
   supabase/schema.sql   — 5 tables, owner-only row-level security

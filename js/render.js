@@ -111,7 +111,7 @@
         return '<div class="cv-item">' +
           '<div class="cv-item-head"><span class="cv-item-title">' + esc(ed.degree) + '</span><span class="cv-item-date">' + esc([ed.startYear, ed.current ? "Present" : ed.endYear].filter(Boolean).join(" – ")) + "</span></div>" +
           '<div class="cv-item-sub">' + esc([ed.institution, ed.field].filter(Boolean).join(" • ")) + "</div>" +
-          (ed.gpa ? '<p class="cv-item-desc">GPA: ' + esc(ed.gpa) + "</p>" : "") +
+          (ed.gpa ? (t.gpaPill ? '<p class="cv-item-desc"><span class="cv-gpa-pill">GPA ' + esc(ed.gpa) + "</span></p>" : '<p class="cv-item-desc">GPA: ' + esc(ed.gpa) + "</p>") : "") +
           (ed.coursework ? '<p class="cv-item-desc">Coursework: ' + esc(ed.coursework) + "</p>" : "") +
           (ed.description ? '<p class="cv-item-desc">' + esc(ed.description) + "</p>" : "") +
           "</div>";
@@ -163,7 +163,9 @@
     opts = opts || {};
     var t = template(resume.templateId);
     var d = resume.design || {};
-    /* effective config: design overrides win over the template defaults */
+    /* effective config: design overrides win over the template defaults.
+       kicker, photoPos, photoInSide, sidebar, darkSide and gpaPill are
+       template-only features (v1.4.0): they are not design overrides. */
     var eff = {
       layout: d.layout || t.layout,
       header: d.header || t.header,
@@ -172,7 +174,13 @@
       skill: d.skill || t.skill,
       divider: d.divider || t.divider,
       photo: d.photo || t.photo,
-      heading: d.heading || t.heading
+      heading: d.heading || t.heading,
+      kicker: t.kicker || "",
+      photoPos: t.photoPos || "left",
+      photoInSide: !!t.photoInSide,
+      sidebar: d.sidebar || t.sidebar || "#f1f5f9",
+      darkSide: !!t.darkSide,
+      gpaPill: !!t.gpaPill
     };
     var accent = eff.accent;
     var font = eff.font;
@@ -182,10 +190,11 @@
 
     var doc = document.createElement("div");
     doc.className = "cv-doc layout-" + eff.layout + " header-" + eff.header + " font-" + font +
-      " skill-" + eff.skill + " divider-" + eff.divider + " heading-" + eff.heading;
+      " skill-" + eff.skill + " divider-" + eff.divider + " heading-" + eff.heading +
+      (eff.darkSide ? " side-dark" : "");
     doc.style.setProperty("--cv-accent", accent);
     doc.style.setProperty("--cv-bg", d.bg || "#ffffff");
-    doc.style.setProperty("--cv-sidebar-bg", d.sidebar || "#f1f5f9");
+    doc.style.setProperty("--cv-sidebar-bg", eff.sidebar);
     doc.style.setProperty("--cv-name-size", (d.nameSize || 28) + "px");
     doc.style.setProperty("--cv-body-size", (d.bodySize || 11) + "pt");
     doc.style.setProperty("--cv-line-height", d.lineHeight || 1.5);
@@ -198,22 +207,35 @@
     if (p.photo && eff.photo !== "none") {
       photoHtml = '<img class="cv-photo photo-' + eff.photo + '" src="' + esc(p.photo) + '" alt="">';
     }
+    /* Side layouts with photoInSide show the photo at the top of the
+       sidebar instead of in the header (v1.4.0 signature themes). */
+    var headerPhoto = photoHtml;
+    var sidePhoto = "";
+    if ((eff.layout === "side-l" || eff.layout === "side-r") && eff.photoInSide && photoHtml) {
+      sidePhoto = photoHtml;
+      headerPhoto = "";
+    }
+    var kickerHtml = eff.kicker ? '<p class="cv-kicker">' + esc(eff.kicker) + "</p>" : "";
+    var nameHtml = kickerHtml + '<h1 class="cv-name">' + esc(p.fullName || "Your Name") + "</h1>" +
+      '<p class="cv-title">' + esc(p.title || "Professional Title") + "</p>";
 
     var headerHtml = "";
     if (eff.header === "banner") {
-      headerHtml = '<header class="cv-header"><div class="cv-head-main">' + photoHtml +
-        '<div><h1 class="cv-name">' + esc(p.fullName || "Your Name") + '</h1>' +
-        '<p class="cv-title">' + esc(p.title || "Professional Title") + "</p></div></div>" +
-        '<p class="cv-contact">' + contactLine(p) + "</p></header>";
+      headerHtml = eff.photoPos === "right"
+        ? '<header class="cv-header"><div class="cv-head-main"><div>' + nameHtml + "</div>" + headerPhoto + "</div>" +
+          '<p class="cv-contact">' + contactLine(p) + "</p></header>"
+        : '<header class="cv-header"><div class="cv-head-main">' + headerPhoto +
+          "<div>" + nameHtml + "</div></div>" +
+          '<p class="cv-contact">' + contactLine(p) + "</p></header>";
     } else if (eff.header === "split") {
-      headerHtml = '<header class="cv-header"><div class="cv-head-split"><div>' + photoHtml +
-        '<h1 class="cv-name">' + esc(p.fullName || "Your Name") + '</h1>' +
-        '<p class="cv-title">' + esc(p.title || "Professional Title") + "</p></div>" +
-        '<p class="cv-contact cv-contact-right">' + contactLine(p) + "</p></div></header>";
+      headerHtml = eff.photoPos === "right"
+        ? '<header class="cv-header"><div class="cv-head-split"><div>' + nameHtml + "</div>" +
+          '<p class="cv-contact cv-contact-right">' + contactLine(p) + "</p>" + headerPhoto + "</div></header>"
+        : '<header class="cv-header"><div class="cv-head-split"><div>' + headerPhoto + nameHtml + "</div>" +
+          '<p class="cv-contact cv-contact-right">' + contactLine(p) + "</p></div></header>";
     } else {
-      headerHtml = '<header class="cv-header"><div class="cv-head-main">' + photoHtml +
-        '<div><h1 class="cv-name">' + esc(p.fullName || "Your Name") + '</h1>' +
-        '<p class="cv-title">' + esc(p.title || "Professional Title") + "</p>" +
+      headerHtml = '<header class="cv-header"><div class="cv-head-main">' + headerPhoto +
+        "<div>" + nameHtml +
         '<p class="cv-contact">' + contactLine(p) + "</p></div></div></header>";
     }
 
@@ -223,6 +245,7 @@
     var sideHtml = "";
     if (eff.layout === "side-l" || eff.layout === "side-r") {
       sideHtml = '<aside class="cv-sidebar">' +
+        (sidePhoto ? '<div class="cv-side-photo">' + sidePhoto + "</div>" : "") +
         '<div class="cv-side-contact"><h3 class="cv-side-h">Contact</h3><p>' + contactLine(p) + "</p></div>" +
         order.filter(function (k) { return sideKeys.indexOf(k) !== -1 && hidden.indexOf(k) === -1; })
           .map(function (k) { return sectionHtml(eff, k, resume); }).join("") +

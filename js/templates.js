@@ -1,4 +1,4 @@
-/* CVora template library — 100 genuinely different templates.
+/* CVora template library — 104 genuinely different templates.
    Each template is a distinct combination of layout, header, font, accent,
    skill style, divider, photo treatment and heading style. The renderer in
    render.js turns these configs into real CV documents. */
@@ -11,7 +11,11 @@
      skill: text | bars | dots | chips
      divider: line | accent | none | double
      photo: none | round | square
-     heading: upper | accent | plain | boxed */
+     heading: upper | accent | plain | boxed
+     v1.4.0 extras (optional): kicker (small-caps label above the name),
+     photoPos: left | right (banner/split headers), photoInSide (photo at
+     the top of the sidebar), sidebar (sidebar background color),
+     darkSide (light text on a dark sidebar), gpaPill (GPA as a pill) */
   var TEMPLATES = [
     /* ---------- A. Professional (8) ---------- */
     { id: "executive-classic", name: "Executive Classic", cat: "Professional", desc: "Timeless serif single-column for senior leaders.", ats: true, premium: false, layout: "single", header: "center", font: "serif", accent: "#1e3a5f", skill: "text", divider: "double", photo: "none", heading: "upper" },
@@ -85,6 +89,14 @@
     { id: "editorial-classic", name: "Editorial Classic", cat: "Premium", desc: "Magazine typography, editorial rules.", ats: false, premium: true, layout: "single", header: "center", font: "serif", accent: "#111827", skill: "text", divider: "double", photo: "none", heading: "upper" },
     { id: "premium-sidebar", name: "Premium Sidebar", cat: "Premium", desc: "Dark sidebar, gold accents, luxe.", ats: false, premium: true, layout: "side-l", header: "left", font: "jakarta", accent: "#a16207", skill: "bars", divider: "none", photo: "round", heading: "accent" },
     { id: "monochrome-executive", name: "Monochrome Executive", cat: "Premium", desc: "Black and white only, total restraint.", ats: true, premium: true, layout: "single", header: "left", font: "inter", accent: "#000000", skill: "text", divider: "double", photo: "none", heading: "boxed" },
+
+    /* ---------- I-b. Premium signature themes (4, v1.4.0) ----------
+       From the premium CV designs Rusho shared: green band, serif classic,
+       dark navy sidebar, navy band. */
+    { id: "emerald-band", name: "Emerald Band", cat: "Premium", desc: "Green header band with photo, boxed headings and GPA pills.", ats: false, premium: true, layout: "banner", header: "banner", font: "jakarta", accent: "#166534", skill: "text", divider: "none", photo: "square", heading: "boxed", gpaPill: true },
+    { id: "heritage-classic", name: "Heritage Classic", cat: "Premium", desc: "Serif classic with a Curriculum Vitae kicker and photo on the right.", ats: true, premium: true, layout: "single", header: "split", font: "serif", accent: "#92400e", skill: "text", divider: "line", photo: "square", heading: "plain", kicker: "Curriculum Vitae", photoPos: "right" },
+    { id: "navy-sidebar", name: "Navy Sidebar", cat: "Premium", desc: "Dark navy sidebar with photo, teal headings and GPA pills.", ats: false, premium: true, layout: "side-l", header: "left", font: "jakarta", accent: "#0f766e", skill: "text", divider: "none", photo: "round", heading: "accent", kicker: "Curriculum Vitae", photoInSide: true, sidebar: "#1e293b", darkSide: true, gpaPill: true },
+    { id: "midnight-band", name: "Midnight Band", cat: "Premium", desc: "Navy header band, photo on the right, ruled uppercase headings.", ats: false, premium: true, layout: "banner", header: "banner", font: "jakarta", accent: "#172554", skill: "text", divider: "accent", photo: "square", heading: "upper", photoPos: "right" },
 
     /* ---------- J. Executive (5) ---------- */
     { id: "boardroom-leader", name: "Boardroom Leader", cat: "Executive", desc: "C-suite gravitas — serif, gold rule, quiet authority.", ats: true, premium: true, layout: "single", header: "center", font: "playfair", accent: "#92400e", skill: "text", divider: "double", photo: "none", heading: "upper" },
