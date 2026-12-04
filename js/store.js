@@ -116,9 +116,9 @@
     admin: load(LS.admin, { brandName: "CVora", accent: "#4f46e5", templateFlags: {} }),
     downloads: load(LS.downloads, 0),
 
-    persistResumes: function () { save(LS.resumes, this.resumes); },
-    persistLetters: function () { save(LS.letters, this.letters); },
-    persistAdmin: function () { save(LS.admin, this.admin); },
+    persistResumes: function () { save(LS.resumes, this.resumes); if (window.CvoraCloud) window.CvoraCloud.queuePush(); },
+    persistLetters: function () { save(LS.letters, this.letters); if (window.CvoraCloud) window.CvoraCloud.queuePush(); },
+    persistAdmin: function () { save(LS.admin, this.admin); if (window.CvoraCloud) window.CvoraCloud.queuePush(); },
 
     /* ---------- demo auth ---------- */
     register: function (name, email, password) {

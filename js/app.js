@@ -12,7 +12,7 @@
   function loadFavs() {
     try { return JSON.parse(localStorage.getItem("cvora.favorites.v1") || "[]"); } catch (e) { return []; }
   }
-  function saveFavs() { try { localStorage.setItem("cvora.favorites.v1", JSON.stringify(favorites)); } catch (e) { /* ignore */ } }
+  function saveFavs() { try { localStorage.setItem("cvora.favorites.v1", JSON.stringify(favorites)); } catch (e) { /* ignore */ } if (window.CvoraCloud) window.CvoraCloud.queuePush(); }
 
   function toast(msg) {
     var el = $("toast");
@@ -209,7 +209,7 @@
   function loadApps() {
     try { return JSON.parse(localStorage.getItem("cvora.apps.v1") || "[]"); } catch (e) { return []; }
   }
-  function saveApps(apps) { try { localStorage.setItem("cvora.apps.v1", JSON.stringify(apps)); } catch (e) { /* ignore */ } }
+  function saveApps(apps) { try { localStorage.setItem("cvora.apps.v1", JSON.stringify(apps)); } catch (e) { /* ignore */ } if (window.CvoraCloud) window.CvoraCloud.queuePush(); }
   function renderApps() {
     var apps = loadApps();
     var sel = $("appCv");
@@ -341,6 +341,73 @@
     root.appendChild(window.CvoraRender.render(r, { forPrint: true }));
     toast("Use your browser's Save as PDF to download the CV.");
     setTimeout(function () { window.print(); }, 150);
+  }
+
+  /* ---------------- cloud sync (Supabase, v1.3.0) ---------------- */
+  function cloudSave(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* full/blocked */ }
+  }
+  // Write a pulled cloud copy into local storage. Writes directly instead
+  // of going through the store's persist functions, so applying a pull
+  // does not immediately queue a push of the same data back.
+  function applyCloudData(data) {
+    if (!data) return;
+    store.resumes = data.resumes || [];
+    store.letters = data.letters || [];
+    cloudSave("cvora.resumes.v1", store.resumes);
+    cloudSave("cvora.letters.v1", store.letters);
+    cloudSave("cvora.apps.v1", data.applications || []);
+    favorites = (data.settings && data.settings.favorites) || [];
+    cloudSave("cvora.favorites.v1", favorites);
+    if (data.settings && data.settings.templateFlags) {
+      store.admin.templateFlags = data.settings.templateFlags;
+      cloudSave("cvora.admin.v1", store.admin);
+    }
+    Object.keys(data.versions || {}).forEach(function (resumeId) {
+      cloudSave("cvora.history." + resumeId + ".v1", (data.versions[resumeId] || []).slice(0, 10));
+    });
+  }
+  async function renderCloud() {
+    var C = window.CvoraCloud;
+    var status = $("cloudStatus");
+    if (!C) { status.textContent = "Cloud sync is unavailable (cloud.js did not load)."; return; }
+    var cfg = C.getConfig();
+    $("cloudUrl").value = (cfg && cfg.url) || "";
+    $("cloudAnonKey").value = (cfg && cfg.anonKey) || "";
+    var email = await C.sessionEmail();
+    if (!C.configured()) {
+      status.textContent = "Cloud sync is not configured.";
+    } else if (email) {
+      status.textContent = "Signed in to the cloud as " + email + ". Changes save to the cloud automatically.";
+    } else {
+      status.textContent = "Cloud sync is configured. Sign in to start syncing.";
+    }
+  }
+  // On load, pull the cloud copy when signed in. It is applied only when
+  // this device has nothing yet (a new device) or the copies match. When
+  // this device already has different work, nothing is overwritten
+  // silently: the user picks Push or Pull in the Cloud sync section.
+  async function refreshCloudOnLoad() {
+    var C = window.CvoraCloud;
+    if (!C) return;
+    var res = await C.refreshIfConfigured();
+    if (!res.changed || !res.data) {
+      if (res.reason === "error") {
+        var st = $("cloudStatus");
+        if (st) st.textContent = "Cloud sync error: " + res.error;
+      }
+      return;
+    }
+    var localEmpty = store.resumes.length === 0 && store.letters.length === 0;
+    var same = JSON.stringify(store.resumes) === JSON.stringify(res.data.resumes || []) &&
+      JSON.stringify(store.letters) === JSON.stringify(res.data.letters || []);
+    if (localEmpty || same) {
+      applyCloudData(res.data);
+      if (store.user) renderDashboard();
+    } else {
+      var st2 = $("cloudStatus");
+      if (st2) st2.textContent = "Your cloud copy differs from this device. Use Pull to replace local work, or Push to overwrite the cloud.";
+    }
   }
 
   /* ---------------- cover letters ---------------- */
@@ -609,6 +676,65 @@
       toast("Demo account and local data deleted.");
     });
 
+    /* cloud sync (Supabase, v1.3.0) */
+    renderCloud();
+    refreshCloudOnLoad();
+    $("cloudSaveBtn").addEventListener("click", function () {
+      var C = window.CvoraCloud;
+      if (!C) { toast("Cloud sync is unavailable."); return; }
+      var url = $("cloudUrl").value.trim(), key = $("cloudAnonKey").value.trim();
+      if (!url || !key) { toast("Paste your Supabase URL and anon key."); return; }
+      C.saveConfig({ url: url, anonKey: key });
+      toast("Cloud settings saved. Sign in to start syncing.");
+      renderCloud();
+    });
+    $("cloudClearBtn").addEventListener("click", function () {
+      var C = window.CvoraCloud;
+      if (!C) return;
+      C.clearConfig();
+      $("cloudUrl").value = ""; $("cloudAnonKey").value = "";
+      toast("Cloud sync disconnected. Your local CVs are untouched.");
+      renderCloud();
+    });
+    $("cloudSignInBtn").addEventListener("click", async function () {
+      var C = window.CvoraCloud;
+      if (!C) { toast("Cloud sync is unavailable."); return; }
+      var email = $("cloudEmail").value.trim(), pass = $("cloudPassword").value;
+      if (!email || !pass) { toast("Enter your cloud email and password."); return; }
+      var res = await C.signIn(email, pass);
+      if (!res.ok) { toast(res.error); return; }
+      toast("Signed in to the cloud as " + res.email + ".");
+      renderCloud();
+      refreshCloudOnLoad();
+    });
+    $("cloudSignOutBtn").addEventListener("click", async function () {
+      var C = window.CvoraCloud;
+      if (!C) return;
+      await C.signOut();
+      toast("Signed out of the cloud. Your local CVs are untouched.");
+      renderCloud();
+    });
+    $("cloudPushBtn").addEventListener("click", async function () {
+      var C = window.CvoraCloud;
+      if (!C) { toast("Cloud sync is unavailable."); return; }
+      var res = await C.push();
+      if (!res.ok) { toast(res.error); return; }
+      toast("Pushed to the cloud.");
+      renderCloud();
+    });
+    $("cloudPullBtn").addEventListener("click", async function () {
+      var C = window.CvoraCloud;
+      if (!C) { toast("Cloud sync is unavailable."); return; }
+      var res = await C.pull();
+      if (!res.ok) { toast(res.error); return; }
+      if (res.empty) { toast("The cloud is empty — nothing to pull. Your local work is untouched."); return; }
+      if (!window.confirm("Replace your local CVs, letters and settings with the cloud copy?")) return;
+      applyCloudData(res.data);
+      renderDashboard();
+      renderCloud();
+      toast("Pulled from the cloud.");
+    });
+
     /* cover letter */
     $("clStyle").addEventListener("change", function () {
       if (!currentLetter) return;
@@ -645,7 +771,7 @@
       var job = $("appJob").value.trim(), company = $("appCompany").value.trim();
       if (!job || !company) { toast("Enter a job title and company."); return; }
       var apps = loadApps();
-      apps.unshift({ job: job, company: company, status: $("appStatus").value, cvId: $("appCv").value, date: new Date().toISOString().slice(0, 10) });
+      apps.unshift({ id: "app-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36), job: job, company: company, status: $("appStatus").value, cvId: $("appCv").value, date: new Date().toISOString().slice(0, 10) });
       saveApps(apps);
       $("appJob").value = ""; $("appCompany").value = "";
       renderApps();

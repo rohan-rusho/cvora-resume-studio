@@ -92,6 +92,7 @@
     versions.unshift({ at: new Date().toISOString(), data: snap });
     versions = versions.slice(0, 10);
     try { localStorage.setItem(historyKey(), JSON.stringify(versions)); } catch (e) { /* full */ }
+    if (window.CvoraCloud) window.CvoraCloud.queuePush();
   }
   function renderVersionList() {
     var ul = $("versionList");

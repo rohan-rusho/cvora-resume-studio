@@ -7,6 +7,31 @@ live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
 
+## What is new in v1.3.0
+
+- **Cloud sync (Supabase)** — your CVs, cover letters, job applications,
+  version history, favourites and template flags can now live in your own
+  Supabase database instead of only in this browser. A revisit from any
+  browser or device shows what you saved. Sign in with a real Supabase Auth
+  account (email + password) from Dashboard → Account Settings → Cloud sync.
+  Changes save to the cloud automatically a moment after you make them.
+- **Private by design** — there is no public read anywhere. The five tables
+  in `supabase/schema.sql` (`cvora_resumes`, `cvora_letters`,
+  `cvora_applications`, `cvora_versions`, `cvora_settings`) all use
+  owner-only row-level security: only the signed-in owner can read or write
+  their own rows. A visitor who is not signed in sees nothing from the cloud.
+- **Safe by default** — without configuration, or when signed out, or when
+  the cloud is unreachable, CVora behaves exactly as before: everything
+  stays in localStorage and nothing is wiped. An empty cloud never wipes
+  your local work, and when the cloud copy differs from this device, CVora
+  says so and lets you pick Push or Pull instead of overwriting silently.
+- **Setup is yours, in the app** — create a free Supabase project, run
+  `supabase/schema.sql` in its SQL editor, create one Auth user, then paste
+  the project URL and anon key in the Cloud sync section. Never paste the
+  `service_role` key. The same project can serve DevFolio too. Demo accounts
+  do not transfer to the cloud; your local CVs push across on the first
+  signed-in push.
+
 ## What is new in v1.2.0
 
 - **100 templates** — 45 new ones in 9 new categories: Executive (5),
@@ -31,7 +56,7 @@ step, no dependencies beyond Google Fonts.
   CV" and opens the preview. New users no longer have to scroll up to find
   the step buttons.
 
-## What works in this build (v1.2.0)
+## What works in this build (v1.3.0)
 
 - **100 templates, genuinely different** — Professional (8), Modern (8),
   Minimalist (7), Creative (7), Technology (6), Student (5), Academic (4),
@@ -74,17 +99,21 @@ step, no dependencies beyond Google Fonts.
   your CV template, live preview, PDF.
 - **Autosave** — every change saves to localStorage (debounced) with a
   Saving / Saved indicator; refresh the page and your CV is still there.
+  With cloud sync configured and signed in, changes also save to your
+  Supabase database a moment later.
 - **Admin panel** — stats from local data, template management (activate /
   featured / premium toggles that apply to the gallery immediately), website
   settings (brand name + accent, applied live).
 
 ## What is honest, not finished
 
-This build is a **client-side demo** — there is no server yet. The following
-are deliberately local and labelled as such in the UI:
+This build is a **client-side app with an optional cloud backend**. The
+following are deliberately local and labelled as such in the UI:
 
-- **Auth is a demo account** stored in localStorage on this device. It is not
-  real server authentication. Google sign-in is not connected.
+- **Auth is a demo account** stored in localStorage on this device, unless
+  you connect Supabase: then Dashboard → Account Settings → Cloud sync
+  gives you real Supabase Auth (email + password). Google sign-in is not
+  connected.
 - **Admin user management is not available** — with no server there are no
   other users to manage.
 - **AI features are on-device helpers**, not a live AI model. No personal CV
@@ -112,15 +141,19 @@ Live at `https://<your-username>.github.io/cvora-resume-studio/`.
 
 To turn this into the full product described in the brief:
 
-1. **Backend — Supabase** (recommended)
-   - Create a project at https://supabase.com, then set:
-     - `VITE_SUPABASE_URL` — your project URL
-     - `VITE_SUPABASE_ANON_KEY` — your publishable key
-   - Tables: profiles, resumes (JSONB content), cover_letters, templates,
-     favorites, subscriptions, ai_usage, activity_logs — with row-level
-     security so a user can only read/write their own rows.
-   - Replace the localStorage store in `js/store.js` with Supabase calls and
-     real auth (email + Google OAuth via Supabase Auth).
+1. **Backend — Supabase** (done in v1.3.0, optional)
+   - Create a free project at https://supabase.com, run
+     `supabase/schema.sql` in its SQL editor, create one Auth user
+     (Authentication → Users → Add user), then paste the project URL and
+     anon key in CVora: Dashboard → Account Settings → Cloud sync. Sign in
+     and press "Push my CVs to cloud" once.
+   - Tables: `cvora_resumes`, `cvora_letters`, `cvora_applications`,
+     `cvora_versions`, `cvora_settings` — all with owner-only row-level
+     security, so a user can only read/write their own rows. There is no
+     public read. The same project can serve DevFolio (run both schema
+     files in the same SQL editor).
+   - Google OAuth via Supabase Auth is still to do; sign-in is email +
+     password only.
 2. **AI — any provider**
    - `OPENAI_API_KEY` (or Anthropic `ANTHROPIC_API_KEY`) on the server only —
      never in frontend code. The on-device helpers in `js/editor.js`
@@ -141,6 +174,9 @@ cvora-resume-studio/
   css/templates.css     — the CV document: 100 configs, one renderer
   js/templates.js       — all 100 template definitions
   js/store.js           — local data: resumes, letters, demo auth, admin flags
+  js/cloud.js           — Supabase cloud sync (optional, v1.3.0)
+  supabase/schema.sql   — 5 tables, owner-only row-level security
+  test/cloud.test.js    — mocked-Supabase tests for the sync layer
   js/render.js          — CV renderer (preview, thumbnails, print)
   js/editor.js          — wizard, design, sections, ATS, writing helpers
   js/import.js          — CV upload & import (PDF/DOCX/TXT/paste → editable CV)

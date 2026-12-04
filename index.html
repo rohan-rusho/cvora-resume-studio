@@ -335,6 +335,28 @@
     <button class="btn btn-ghost" id="deleteAccountBtn">Delete my demo account</button>
     <p class="hint">Demo account — your data lives only in this browser. A real backend (Supabase) is documented in the README.</p>
   </div>
+  <h2 class="subhead">Cloud Sync (Supabase)</h2>
+  <div class="card settings-card">
+    <p class="hint">Optional. Without this, your CVs live only in this browser. With it, they live in your own Supabase database, so a revisit from any browser or device shows what you saved. Your CVs are private: only you, signed in, can read or write them. Setup: free project at supabase.com, run <code>supabase/schema.sql</code> in the SQL editor, create one Auth user, then paste the URL and anon key below. Never paste the <code>service_role</code> key.</p>
+    <label class="field"><span>Project URL</span><input type="url" id="cloudUrl" class="text-input" placeholder="https://xyzcompany.supabase.co"></label>
+    <label class="field"><span>Anon key</span><input type="text" id="cloudAnonKey" class="text-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…"></label>
+    <div class="field-row">
+      <button class="btn btn-outline" id="cloudSaveBtn">Save cloud settings</button>
+      <button class="btn btn-ghost" id="cloudClearBtn">Disconnect</button>
+    </div>
+    <p class="hint" id="cloudStatus">Cloud sync is not configured.</p>
+    <label class="field"><span>Cloud email</span><input type="email" id="cloudEmail" class="text-input" placeholder="you@example.com"></label>
+    <label class="field"><span>Cloud password</span><input type="password" id="cloudPassword" class="text-input"></label>
+    <div class="field-row">
+      <button class="btn btn-outline" id="cloudSignInBtn">Sign in to cloud</button>
+      <button class="btn btn-ghost" id="cloudSignOutBtn">Sign out</button>
+    </div>
+    <div class="field-row">
+      <button class="btn btn-outline" id="cloudPushBtn">Push my CVs to cloud</button>
+      <button class="btn btn-outline" id="cloudPullBtn">Pull cloud CVs here</button>
+    </div>
+    <p class="hint">Demo accounts do not transfer to the cloud. Your local CVs, cover letters, applications and settings push across on the first signed-in push; nothing is lost. An empty cloud never wipes your local work.</p>
+  </div>
 </section>
 
 <!-- ===================== COVER LETTER ===================== -->
@@ -492,8 +514,10 @@
 <div class="toast hidden" id="toast"></div>
 <div id="printRoot"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/templates.js"></script>
 <script src="js/store.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/render.js"></script>
 <script src="js/export.js"></script>
 <script src="js/import.js"></script>
