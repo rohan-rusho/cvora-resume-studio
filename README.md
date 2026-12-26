@@ -7,6 +7,8 @@ live preview, design customization, ATS checker, cover letter builder, PDF
 export, CV upload & import, and a personal dashboard. Static web app — no build
 step, no dependencies beyond Google Fonts.
 
+**Try it live:** https://rohan-rusho.github.io/cvora-resume-studio/
+
 ## What is new in v1.7.1 — the button fix actually reaches your phone
 
 - **The v1.7.0 button fix was in the CSS, but phones never received
